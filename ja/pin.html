@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Thai Pocket ｜ 共有されたピン</title><link rel="stylesheet" href="../assets/base.css"><link rel="icon" href="../assets/Badge.svg"></head>
+<body><header><a href="index.html"><img src="../assets/ThaiPocket.svg" alt="Thai Pocket"></a><nav aria-label="ページ"><a href="index.html">ホーム</a><a href="support.html">サポート</a><a href="privacy.html">プライバシー</a></nav></header>
+<main><article><small>Thai Pocket</small><h1 id="title">共有されたピン</h1>
+<div id="found" hidden><div class="card"><h2 id="city"></h2><p id="kind"></p></div>
+<p><a class="go" id="app">Thai Pocketに追加</a></p><p><a class="go sub" id="apple">Appleマップで開く</a></p><p><a class="go sub" id="google">Googleマップで開く</a></p>
+<h2>アプリが開かないとき</h2><p>届いたメッセージをコピーして、Thai Pocketの「地図」で、地図の下にあるピンの印のボタンを押し、「ピンを受け取ったら」の「ペースト」を押してください。</p>
+<aside>場所の情報は、リンクの中だけに入っています。このページを開いても、場所はサイトの配信元に送られません。地図アプリを選ぶと、そのサービスに場所が渡ります。</aside></div>
+<p id="missing">このリンクからは、ピンを読み取れませんでした。届いたメッセージのリンクを、もう一度開いてください。</p></article></main>
+<style>[hidden]{display:none}.go{display:block;text-align:center;text-decoration:none;background:var(--mango);color:var(--ink);padding:14px 18px;border-radius:14px}.go.sub{background:var(--jade);color:var(--river)}#found>p{margin:10px 0}</style>
+<script>
+function readPin(hash){
+  const q=new URLSearchParams(hash.replace(/^#/,'')),city={BKK:['バンコク',100.46,13.69,100.59,13.80],CNX:['チェンマイ',98.88,18.725,99.125,18.85]}[q.get('c')];
+  const x=Number(q.get('x')||NaN),y=Number(q.get('y')||NaN);
+  if(q.get('v')!=='1'||!city||!(x>=city[1]&&x<=city[3]&&y>=city[2]&&y<=city[4]))return null;
+  const kind={hotel:'ホテル',meeting:'集合場所',favorite:'お気に入り'}[q.get('k')]||'ピン';
+  const clean=(t,n)=>Array.from((t||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2066-\u2069]/g,' ').trim()).slice(0,n).join('');
+  const name=clean(q.get('n'),30),from=clean(q.get('f'),12);
+  return{city:city[0],kind,at:y+','+x,query:q.toString().replace(/\+/g,'%20'),title:from?(name?name+'（'+from+'）':from+'の'+kind):name||'共有された'+kind};
+}
+function show(){
+  const pin=readPin(location.hash),get=id=>document.getElementById(id);
+  get('found').hidden=!pin;get('missing').hidden=!!pin;
+  get('title').textContent=pin?pin.title:'共有されたピン';
+  if(!pin)return;
+  get('city').textContent=pin.city;get('kind').textContent=pin.kind;
+  get('app').href='thaipocket://pin?'+pin.query;
+  get('apple').href='https://maps.apple.com/?q='+pin.at;
+  get('google').href='https://www.google.com/maps/search/?api=1&query='+pin.at;
+}
+if(typeof document!=='undefined'){show();addEventListener('hashchange',show);}
+</script>
+<footer><span>© Thai Pocket</span><a href="support.html">お問い合わせ</a><a href="privacy.html">プライバシーポリシー</a></footer></body></html>
